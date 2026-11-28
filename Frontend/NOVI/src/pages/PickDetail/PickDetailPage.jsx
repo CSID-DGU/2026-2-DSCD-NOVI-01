@@ -93,8 +93,9 @@ export default function PickDetailPage() {
     }
   }
 
-  const backTo = work ? `/picks?category=${work.category}` : '/picks'
-
+  const fromHome = location.state?.from === 'home'
+  const backTo = fromHome ? '/home' : work ? `/picks?category=${work.category}` : '/picks'
+  const backLabel = fromHome ? '← 홈으로 돌아가기' : "← Today's Picks로 돌아가기"
   const extraReasons = work && Array.isArray(work.reasonDetails)
     ? work.reasonDetails.filter((text) => text && text !== work.reason).slice(0, 2)
     : []
@@ -103,8 +104,7 @@ export default function PickDetailPage() {
     <div className="tt-pick-detail">
       <AppHeader />
       <main className="tt-pick-detail__main">
-        <Link to={backTo} className="tt-pick-detail__back">← Today&apos;s Picks로 돌아가기</Link>
-
+        <Link to={backTo} className="tt-pick-detail__back">{backLabel}</Link>
         {status === 'loading' && <LoadingPage message="작품 정보를 불러오는 중이에요" />}
         {status === 'error' && <p className="tt-pick-detail__state" role="alert">작품 정보를 불러오지 못했어요.</p>}
         {status === 'notFound' && <p className="tt-pick-detail__state">추천 작품을 찾을 수 없어요.</p>}
