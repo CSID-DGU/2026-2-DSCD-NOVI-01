@@ -40,13 +40,16 @@ def _add(request):
         return _json({'message': '작품 번호를 보내 주세요.'}, status=400)
     recommendation = (request.user.recommendations.filter(item_id=item_id).first()
                       or recommend_services.save_recommendation(request.user, item_id))
-    if recommendation is None:
-        return _json({'message': '추천받은 작품만 저장할 수 있습니다.'}, status=403)
-    work = _find_works([recommendation]).get(item_id)
+    if recommendation is not None:
+        work = _find_works([recommendation]).get(item_id)
+        category = recommendation.category
+    else:
+        work = recommend_services.find_work(item_id)
+        category = work.category if work else None
     if work is None:
         return _json({'message': '존재하지 않는 작품입니다.'}, status=404)
     bookmark, created = Bookmark.objects.get_or_create(
-        user=request.user, category=recommendation.category, item_id=item_id, defaults={'title': work.title})
+        user=request.user, category=category, item_id=item_id, defaults={'title': work.title})
     return _json(_serialize(bookmark, work), status=201 if created else 200)
 
 
