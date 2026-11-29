@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { fetchWorks } from '../../api/worksCatalog.js'
 import WorkCard from '../WorkCard/WorkCard.jsx'
 import './WorksSection.css'
@@ -102,7 +103,20 @@ function WorksSection() {
         <p className="novi-works-section__message">검색 결과가 없어요. 다른 제목을 입력해 보세요.</p>
       ) : (
         <div className="novi-works-section__grid">
-          {items.map((work) => <WorkCard key={`${work.category}-${work.id}`} work={work} />)}
+          {items.map((work) => {
+            const itemId = work.item_id ?? work.id
+            return (
+              <Link
+                key={`${work.category}-${work.id}`}
+                to={`/picks/${encodeURIComponent(itemId)}`}
+                state={{ from: 'home' }}
+                className="novi-works-section__card-link"
+                aria-label={`${work.title} 상세 보기`}
+              >
+                <WorkCard work={work} />
+              </Link>
+            )
+          })}
         </div>
       )}
     </section>

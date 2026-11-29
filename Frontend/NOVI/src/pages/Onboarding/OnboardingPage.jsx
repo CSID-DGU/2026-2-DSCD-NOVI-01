@@ -339,8 +339,7 @@ function OnboardingPage() {
         </>}
         {stage === 2 && <>
           <h1>인생작 5개를 알려주세요</h1>
-          <p className="onb-subtitle">가장 좋아하는 작품부터 순서대로, 인생작을 최대 5개 골라주세요.</p>
-          <div className="onb-work-slots" aria-label="선택한 인생 작품">
+            <p className="onb-subtitle">가장 좋아하는 작품부터 순서대로 인생작 5개를 골라주세요. 순서는 화살표로 바꿀 수 있어요.</p>          <div className="onb-work-slots" aria-label="선택한 인생 작품">
                 {Array.from({ length:5 }, (_, index) => <WorkSlot key={index} index={index} work={chosen[index]} active={index === chosen.length}
               onRemove={() => removeWork(chosen[index].id)}
               onMove={(delta) => moveWork(index, delta)}
@@ -368,8 +367,10 @@ function OnboardingPage() {
               if (editWorks) { navigate(returnPath); return }
               setStage(1); setDomainIndex(3)
             }}>{editWorks ? '취소' : '이전'}</button>
-            <button type="button" className="onb-btn onb-btn--primary" disabled={chosen.length === 0} onClick={() => { setStage(3); setWorkIndex(0) }}>선택하고 다음 ({chosen.length} / 5)</button>
-          </div>        
+            <button type="button" className="onb-btn onb-btn--primary" disabled={chosen.length < 5} onClick={() => {
+              if (chosen.length < 5) return
+              setStage(3); setWorkIndex(0)
+            }}>선택하고 다음 ({chosen.length} / 5)</button>          </div>        
           </>}
         {stage === 3 && <>
           <h1>이 작품의 어떤 점이 좋았나요?</h1>

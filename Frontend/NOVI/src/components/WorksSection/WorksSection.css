@@ -15,3 +15,8 @@
 .novi-works-section__message button { cursor: pointer; border-radius: 8px; background: var(--purple, #6a5ab4); border: 0; padding: 9px 17px; color: white; font-weight: 700; }
 @media (max-width: 1024px) { .novi-works-section__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .novi-works-section { padding: 0 16px; } .novi-works-section__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .novi-works-section__header { align-items: start; flex-direction: column; } .novi-works-section__toolbar { align-items: stretch; } .novi-works-section__search { width: 100%; } }
+
+.novi-works-section__card-link { display: block; min-width: 0; color: inherit; text-decoration: none; border-radius: 14px; transition: transform .15s; }
+.novi-works-section__card-link:hover { transform: translateY(-3px); }
+.novi-works-section__card-link:hover .novi-work-card { box-shadow: 0 10px 24px rgba(38, 42, 74, .09); }
+.novi-works-section__card-link:focus-visible { outline: 3px solid #8572d9; outline-offset: 3px; }

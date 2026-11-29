@@ -93,8 +93,9 @@ export default function PickDetailPage() {
     }
   }
 
-  const backTo = work ? `/picks?category=${work.category}` : '/picks'
-
+  const fromHome = location.state?.from === 'home'
+  const backTo = fromHome ? '/home' : work ? `/picks?category=${work.category}` : '/picks'
+  const backLabel = fromHome ? '← 홈으로 돌아가기' : "← Today's Picks로 돌아가기"
   const extraReasons = work && Array.isArray(work.reasonDetails)
     ? work.reasonDetails.filter((text) => text && text !== work.reason).slice(0, 2)
     : []
@@ -103,8 +104,7 @@ export default function PickDetailPage() {
     <div className="tt-pick-detail">
       <AppHeader />
       <main className="tt-pick-detail__main">
-        <Link to={backTo} className="tt-pick-detail__back">← Today&apos;s Picks로 돌아가기</Link>
-
+        <Link to={backTo} className="tt-pick-detail__back">{backLabel}</Link>
         {status === 'loading' && <LoadingPage message="작품 정보를 불러오는 중이에요" />}
         {status === 'error' && <p className="tt-pick-detail__state" role="alert">작품 정보를 불러오지 못했어요.</p>}
         {status === 'notFound' && <p className="tt-pick-detail__state">추천 작품을 찾을 수 없어요.</p>}
@@ -177,27 +177,28 @@ export default function PickDetailPage() {
                   )}
                 </section>
               )}
-
-              <div className="tt-pick-detail__actions">
-                <button
-                  type="button"
-                  className={`tt-pick-detail__action${work.response === 'not_interested' ? ' is-selected' : ''}`}
-                  aria-pressed={work.response === 'not_interested'}
-                  disabled={pending}
-                  onClick={() => handleResponse('not_interested')}
-                >
-                  관심 없어요
-                </button>
-                <button
-                  type="button"
-                  className={`tt-pick-detail__action tt-pick-detail__action--primary${work.response === 'want' ? ' is-selected' : ''}`}
-                  aria-pressed={work.response === 'want'}
-                  disabled={pending}
-                  onClick={() => handleResponse('want')}
-                >
-                  보고 싶어요
-                </button>
-              </div>
+              {!fromHome && (
+                <div className="tt-pick-detail__actions">
+                  <button
+                    type="button"
+                    className={`tt-pick-detail__action${work.response === 'not_interested' ? ' is-selected' : ''}`}
+                    aria-pressed={work.response === 'not_interested'}
+                    disabled={pending}
+                    onClick={() => handleResponse('not_interested')}
+                  >
+                    관심 없어요
+                  </button>
+                  <button
+                    type="button"
+                    className={`tt-pick-detail__action tt-pick-detail__action--primary${work.response === 'want' ? ' is-selected' : ''}`}
+                    aria-pressed={work.response === 'want'}
+                    disabled={pending}
+                    onClick={() => handleResponse('want')}
+                  >
+                    보고 싶어요
+                  </button>
+                </div>
+              )}
               <p className="tt-pick-detail__message" aria-live="polite">{message}</p>
             </article>
           </div>
