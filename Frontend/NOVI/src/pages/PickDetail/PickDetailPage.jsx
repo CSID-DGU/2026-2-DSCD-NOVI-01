@@ -177,27 +177,28 @@ export default function PickDetailPage() {
                   )}
                 </section>
               )}
-
-              <div className="tt-pick-detail__actions">
-                <button
-                  type="button"
-                  className={`tt-pick-detail__action${work.response === 'not_interested' ? ' is-selected' : ''}`}
-                  aria-pressed={work.response === 'not_interested'}
-                  disabled={pending}
-                  onClick={() => handleResponse('not_interested')}
-                >
-                  관심 없어요
-                </button>
-                <button
-                  type="button"
-                  className={`tt-pick-detail__action tt-pick-detail__action--primary${work.response === 'want' ? ' is-selected' : ''}`}
-                  aria-pressed={work.response === 'want'}
-                  disabled={pending}
-                  onClick={() => handleResponse('want')}
-                >
-                  보고 싶어요
-                </button>
-              </div>
+              {!fromHome && (
+                <div className="tt-pick-detail__actions">
+                  <button
+                    type="button"
+                    className={`tt-pick-detail__action${work.response === 'not_interested' ? ' is-selected' : ''}`}
+                    aria-pressed={work.response === 'not_interested'}
+                    disabled={pending}
+                    onClick={() => handleResponse('not_interested')}
+                  >
+                    관심 없어요
+                  </button>
+                  <button
+                    type="button"
+                    className={`tt-pick-detail__action tt-pick-detail__action--primary${work.response === 'want' ? ' is-selected' : ''}`}
+                    aria-pressed={work.response === 'want'}
+                    disabled={pending}
+                    onClick={() => handleResponse('want')}
+                  >
+                    보고 싶어요
+                  </button>
+                </div>
+              )}
               <p className="tt-pick-detail__message" aria-live="polite">{message}</p>
             </article>
           </div>
