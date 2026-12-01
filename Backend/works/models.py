@@ -114,9 +114,8 @@ class Production(models.Model):
     plot_source = models.CharField('줄거리 출처', max_length=20, blank=True)
     image_url = models.CharField('이미지 주소', max_length=500, blank=True,
                                  help_text='가장 최근 공연 것. 없으면 합쳐진 다른 공연 것')
-    date = models.DateField('첫 공연 시작일', null=True, blank=True, help_text='합쳐진 공연(지운 것 포함) 중 가장 이른 시작일')
-    end_date = models.DateField('마지막 공연 종료일', null=True, blank=True,
-                                help_text='합쳐진 공연(지운 것 포함) 중 가장 늦은 종료일')
+    date = models.DateField('시작일', null=True, blank=True, help_text='가장 최근 공연의 시작일')
+    end_date = models.DateField('종료일', null=True, blank=True, help_text='가장 최근 공연의 종료일')
     popularity = models.FloatField('인기도', null=True, blank=True,
                                    help_text='합쳐진 공연 중 하나라도 예매 순위에 있으면 그 값 (update_popularity)')
     source_ids = ArrayField(models.CharField(max_length=80), default=list, blank=True,

@@ -34,14 +34,12 @@ def _assign_codes(category, productions):
 
 
 def _summary(works, latest, production):
-    """같은 작품 공연들을 모아 작품 정보를 만든다. 장소·출연진은 가장 최근 공연 것.
-    기간은 첫 공연 시작일 ~ 마지막 공연 종료일: 지운 공연 것도 남도록 작품에 저장된 값과 같이 본다.
+    """같은 작품 공연들을 모아 작품 정보를 만든다. 장소·출연진·기간은 가장 최근 공연 것.
+    기간을 예전 공연까지 합치면 몇 년짜리가 되고, 지금 공연하지 않는데도 공연 중으로 보여서 최근 공연 기간만 쓴다.
     장르·느낌은 tag_genres가 같은 작품에 똑같이 붙여 둔 것."""
     rep = _representative(works) or latest
     old = production or Production()
     source_ids = sorted(set(old.source_ids) | {w.source_id for w in works})
-    starts = [d for d in [old.date] + [w.date for w in works] if d]
-    ends = [d for d in [old.end_date] + [w.end_date for w in works] if d]
     is_exhibition = latest.category == Work.Category.EXHIBITION
     return {
         'title': clean_text(latest.title) if is_exhibition else search_title(latest.title),
@@ -53,8 +51,8 @@ def _summary(works, latest, production):
         'plot_source': rep.plot_source,
         # 최근 공연에 이미지가 없으면 같이 묶인 다른 공연 것, 그것도 없으면 작품에 있던 것
         'image_url': latest.image_url or next((w.image_url for w in works if w.image_url), old.image_url),
-        'date': min(starts, default=None),
-        'end_date': max(ends, default=None),
+        'date': latest.date,
+        'end_date': latest.end_date,
         'popularity': max((w.popularity for w in works if w.popularity is not None), default=None),
         'source_ids': source_ids,
         'performance_count': len(source_ids),
