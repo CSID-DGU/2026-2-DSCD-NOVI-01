@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 
@@ -15,6 +17,10 @@ class OnboardingTestCase(TestCase):
     def setUp(self):
         self.user = User.objects.create_user('손석현', 'abcd1234')
         self.client.force_login(self.user)
+        # 저장하면 추천을 새로 만든다. 시험에서는 진짜 엔진을 부르지 않는다
+        patcher = patch('recommend.services.get_recommendations')
+        self.get_recommendations = patcher.start()
+        self.addCleanup(patcher.stop)
         self.movie = Work.objects.create(category='movie', source_id='313369', title='라라랜드')
         self.musical = Production.objects.create(category='musical', key='위키드', code='M00001', title='위키드')
         self.movie_id = f'movie:{self.movie.pk}'
@@ -49,6 +55,21 @@ class SavePreferencesTests(OnboardingTestCase):
             ]},
             {'item_id': 'M00001', 'director_venue_pref': 0, 'ratings': []},
         ])
+
+    def test_save_makes_new_recommendations(self):
+        self.save()
+        self.get_recommendations.assert_called_once_with(self.user)
+
+    def test_save_succeeds_even_if_recommendation_fails(self):
+        self.get_recommendations.side_effect = RuntimeError('엔진 없음')
+        with self.assertLogs('users.onboarding_api_views', 'ERROR'):
+            response = self.save()
+        self.assertEqual(response.status_code, 201)
+        self.assertTrue(self.user.works.filter(record_type='life_work').exists())
+
+    def test_errors_do_not_make_recommendations(self):
+        self.save(favorite_work_ids=[self.movie_id, self.movie_id])
+        self.get_recommendations.assert_not_called()
 
     def test_save_again_replaces_favorites_but_keeps_history(self):
         UserWork.objects.create(user=self.user, record_type='history', category='movie', item_id='1', title='기록',
@@ -127,6 +148,19 @@ class UpdateCriteriaTests(OnboardingTestCase):
             response = self.patch(criteria)
             self.assertEqual(response.status_code, 400, criteria)
             self.assertEqual(response.json(), {'message': message})
+
+    def test_save_makes_new_recommendations(self):
+        self.save()
+        self.get_recommendations.reset_mock()
+        self.patch({'movie': {'genre': 50, 'actor': 100, 'director_venue': 0}})
+        self.get_recommendations.assert_called_once_with(self.user)
+
+    def test_errors_do_not_make_recommendations(self):
+        self.save()
+        self.get_recommendations.reset_mock()
+        self.patch({'movie': {'genre': 0, 'actor': 0, 'director_venue': 0}})
+        self.assertEqual(self.patch({'movie': WEIGHTS}).status_code, 200)
+        self.assertEqual(self.get_recommendations.call_count, 1)
 
     def test_without_onboarding(self):
         self.assertEqual(self.patch({'movie': WEIGHTS}).status_code, 404)

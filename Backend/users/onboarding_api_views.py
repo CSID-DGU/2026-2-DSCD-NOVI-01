@@ -1,4 +1,6 @@
 """온보딩(중요도·인생작·작품별 선호도) 저장·조회·중요도 수정 API."""
+import logging
+
 from django.db import transaction
 from django.views.decorators.http import require_http_methods
 
@@ -13,6 +15,8 @@ MAX_FAVORITES = 5
 MAX_ACTORS = 5  # 배우·출연진·작가는 앞 5명까지만 평가한다
 
 NOT_FOUND_ERROR = '저장된 온보딩 정보가 없습니다.'
+
+log = logging.getLogger(__name__)
 
 
 class Invalid(Exception):
@@ -110,6 +114,18 @@ def _save(user, data):
         UserWork.objects.bulk_create(favorites)
 
 
+def _refresh_recommendations(user):
+    """인생작·중요도를 저장하면 바로 추천을 새로 만든다. 실패해도 저장은 그대로 두고,
+    다음 추천 조회 때 입력 지문이 달라서 다시 만든다 (recommend.services.get_recommendations)"""
+    from recommend import services   # recommend.services가 users.models를 불러오므로 여기서 불러온다
+    try:
+        services.get_recommendations(user)
+    except ValueError:   # 인생작이 없거나 모두 모델이 모르는 작품. 추천 화면이 안내한다
+        pass
+    except Exception:
+        log.exception('인생작 저장 뒤 추천 새로 만들기 실패 (user=%s)', user.pk)
+
+
 def _criteria(user):
     return {
         survey.category: {key: getattr(survey, field) for key, field in WEIGHT_FIELDS.items()}
@@ -149,6 +165,7 @@ def preferences(request):
         _save(request.user, _body(request))
     except Invalid as e:
         return _json({'message': str(e)}, status=400)
+    _refresh_recommendations(request.user)
     return _json({'saved': True}, status=201)
 
 
@@ -170,4 +187,5 @@ def criteria(request):
     with transaction.atomic():
         for category, weights in cleaned.items():
             UserSurvey.objects.update_or_create(user=request.user, category=category, defaults=weights)
+    _refresh_recommendations(request.user)
     return _json({'saved': True})

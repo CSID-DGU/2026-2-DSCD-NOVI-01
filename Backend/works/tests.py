@@ -64,3 +64,17 @@ class GroupPerformancesTest(TestCase):
         self.assertEqual(kept.source_id, 'PF2')
         for item in (production, kept):
             self.assertEqual((item.plot, item.plot_source, item.genres), (MANUAL, 'web', ['드라마']))
+
+    def test_period_is_latest_performance_only(self):
+        """예전 공연까지 합치지 않는다. 다시 묶어도 작품에 남아 있던 예전 기간을 쓰지 않는다"""
+        Work.objects.create(category='musical', source_id='PF1', title='팬레터',
+                            date=date(2017, 11, 10), end_date=date(2018, 1, 28))
+        Work.objects.create(category='musical', source_id='PF2', title='팬레터',
+                            date=date(2026, 12, 24), end_date=date(2027, 2, 28))
+        call_command('group_performances', stdout=StringIO())
+        production = Production.objects.get(category='musical')
+        self.assertEqual((production.date, production.end_date), (date(2026, 12, 24), date(2027, 2, 28)))
+
+        Production.objects.filter(pk=production.pk).update(date=date(2017, 11, 10))
+        call_command('group_performances', stdout=StringIO())
+        self.assertEqual(Production.objects.get(pk=production.pk).date, date(2026, 12, 24))

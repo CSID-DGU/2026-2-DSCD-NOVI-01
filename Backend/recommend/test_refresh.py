@@ -285,3 +285,14 @@ class GetRecommendationsTests(TestCase):
             data = [self.client.get('/api/recommendations').json() for _ in range(2)]
         self.assertEqual([d['refresh'] for d in data], ['full', 'cached'])
         self.assertEqual(data[0]['generated_at'], data[1]['generated_at'])
+
+    def test_life_work_change_reruns(self):
+        """인생작을 바꾸거나(작품 교체) 인생작 평가만 바꿔도 다음 조회 때 1단계부터 다시 추천한다"""
+        self.get()
+        UserWork.objects.filter(user=self.user, record_type='life_work').update(item_id='10003', category='movie')
+        result, refresh = self.get()
+        self.assertEqual((refresh, result['stage1_sequence']), ('full', ['10003']))
+        UserWork.objects.filter(user=self.user, record_type='life_work').update(
+            genre_ratings=[{'value': '드라마', 'preference': -1}])
+        self.assertEqual(self.get()[1], 'full')
+        self.assertEqual(self.get()[1], 'cached')
