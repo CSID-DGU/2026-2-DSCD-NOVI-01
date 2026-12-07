@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import AppHeader from '../../components/AppHeader/AppHeader.jsx'
 import { getPickDetail, sendPickResponse, setBookmark } from '../../api/picks.js'
 import { formatPeriod } from '../../utils/formatEndDate.js'
+import { limitActors } from '../../utils/displayPeople.js'
 import './PickDetailPage.css'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import LoadingPage from '../../components/Loading/LoadingPage.jsx' // victory: 공용 로딩 화면
@@ -16,7 +17,7 @@ function buildRows(work) {
   return [
     { label: '장르', value: join(work.genres) },
     { label: isMovie ? '감독' : '연출', value: join(work.directors) },
-    { label: isMovie ? '배우' : '출연', value: join(work.actors) },
+    { label: isMovie ? '배우' : '출연', value: join(limitActors(work.actors)) },
     { label: '장소', value: isMovie ? '' : work.venue },
   ].filter((row) => row.value)
 }

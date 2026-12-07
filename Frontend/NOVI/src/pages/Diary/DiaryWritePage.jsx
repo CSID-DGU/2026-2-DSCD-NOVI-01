@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import PropTypes from 'prop-types'
 import AppHeader from '../../components/AppHeader/AppHeader.jsx'
 import './DiaryWritePage.css'
+import { limitActors } from '../../utils/displayPeople.js'
 
 const CATEGORY_LABELS = {
   movie: '영화', musical: '뮤지컬', play: '연극', exhibition: '전시',
@@ -68,7 +69,7 @@ export default function DiaryWritePage({ ticket = MOCK_TICKET, backTo = '/ticket
 
   const joinList = (list) => (Array.isArray(list) ? list.filter(Boolean).join(', ') : '')
   const infoRows = [
-    { label: '출연', value: joinList(ticket?.actors) },
+    { label: '출연', value: joinList(limitActors(ticket?.actors)) },
     { label: '감독', value: joinList(ticket?.directors) },
     { label: '장르', value: joinList(ticket?.genres) },
   ].filter((row) => row.value)
