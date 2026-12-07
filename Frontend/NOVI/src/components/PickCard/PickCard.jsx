@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import PropTypes from 'prop-types'
 import './PickCard.css'
+import { limitActors } from '../../utils/displayPeople.js'
 
 const CATEGORY_LABELS = {
   movie: '영화', musical: '뮤지컬', play: '연극', exhibition: '전시',
@@ -22,7 +23,7 @@ function buildInfoRows(work) {
   if (work.category === 'movie') {
     return [
       { label: '감독', value: joinNames(work.directors) },
-      { label: '배우', value: joinNames(work.actors) },
+      { label: '배우', value: joinNames(limitActors(work.actors)) },
     ].filter((row) => row.value)
   }
 
@@ -32,7 +33,7 @@ function buildInfoRows(work) {
 
   return [
     { label: '기간', value: period, wrap: true },
-    { label: '출연', value: joinNames(work.actors) },
+    { label: '출연', value: joinNames(limitActors(work.actors)) },
   ].filter((row) => row.value)
 }
 

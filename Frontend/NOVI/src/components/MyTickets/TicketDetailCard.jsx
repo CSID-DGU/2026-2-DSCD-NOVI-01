@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { CATEGORY_INFO } from '../../api/myTickets.js'
 import { formatDate } from './TicketCard.jsx'
 import TicketArtwork from './TicketArtwork.jsx'
+import { limitActors } from '../../utils/displayPeople.js'
 import './TicketDetailCard.css'
 
 function PersonLine({ label, values }) {
@@ -28,7 +29,7 @@ export default function TicketDetailCard({ ticket }) {
         <h2>{ticket.title}</h2>
         <p className="mt-ticket-detail__datetime">{formatDate(ticket.viewed_at)}</p>
         <dl className="mt-ticket-detail__data">
-          <PersonLine label={ticket.category === 'exhibition' ? '작가' : '출연'} values={ticket.actors} />
+          <PersonLine label={ticket.category === 'exhibition' ? '작가' : '출연'} values={limitActors(ticket.actors)} />
           <PersonLine
             label={ticket.category === 'movie' ? '감독' : ticket.category === 'exhibition' ? '기획' : '연출'}
             values={ticket.directors}
