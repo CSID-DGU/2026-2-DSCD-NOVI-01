@@ -26,8 +26,11 @@ export default function HomePage() {
   const [cameraError, setCameraError] = useState('')
 
   // 인터리빙 평가 기능 활성화 여부
-  const EVALUATION_ENABLED =
-    import.meta.env.VITE_INTERLEAVING_ENABLED === 'true'
+  // 2026-12-07 평가 수집 종료: 서버 .env.production.local 값과 상관없이 팝업을 띄우지 않는다.
+  // 다시 켜려면 아래 false 줄을 지우고 주석 처리한 두 줄을 되살린다.
+  // const EVALUATION_ENABLED =
+  //   import.meta.env.VITE_INTERLEAVING_ENABLED === 'true'
+  const EVALUATION_ENABLED = false
 
   // 온보딩 완료 후 또는 테스트 URL로 접근했을 때 팝업 표시
   const [evaluationOpen, setEvaluationOpen] = useState(() => {
